@@ -29,7 +29,7 @@ class PrepareTextResponse(BaseModel):
 
 class SynthesizeRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5_000)
-    voice: str = Field(default="parisa", pattern="^(parisa|mana)$")
+    voice: str = Field(default="parisa", pattern="^parisa$")
     speed: float = Field(default=1.0, ge=0.6, le=1.4)
     pitch_shift: float = Field(default=0.0, ge=-6.0, le=6.0)
     pitch_range: float = Field(default=1.05, ge=0.7, le=1.4)
