@@ -34,7 +34,7 @@ REPR1_TO_IPA = {
     "S": "ʃ", "Z": "ʒ", ";": "ʒ", "x": "x", "h": "h", "C": "tʃ",
     "j": "dʒ", "m": "m", "n": "n", "l": "l", "r": "r", "y": "j",
 }
-PUNCTUATION = set(',?!;:"\'()—…')
+PUNCTUATION = set(",?!;:\"'()—…")
 
 
 class ModelFilesMissing(RuntimeError):
