@@ -1,0 +1,12 @@
+{
+  "name": "گویای فارسی | موتور گفتار",
+  "short_name": "گویای فارسی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101915",
+  "theme_color": "#14251f",
+  "description": "تبدیل متن فارسی به گفتار با صدای پریسا و مانا"
+}
