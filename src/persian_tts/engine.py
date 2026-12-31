@@ -12,7 +12,7 @@ import numpy as np
 import onnxruntime as ort
 
 SAMPLE_RATE = 24_000
-VOICE_IDS = {"parisa": 0, "mana": 2}
+VOICE_IDS = {"parisa": 0}
 MODEL_DIR = Path(os.getenv("PERSIAN_TTS_MODEL_DIR", "models"))
 SYMBOLS = [
     "<pad>", "<bos>", "<eos>", "<sp>", "<unk>",
@@ -183,7 +183,7 @@ class PersianTTSEngine:
     ) -> np.ndarray:
         voice_key = voice.strip().lower()
         if voice_key not in VOICE_IDS:
-            raise ValueError("voice must be 'parisa' or 'mana'")
+            raise ValueError("voice must be 'parisa'")
         if not 0.6 <= speed <= 1.4:
             raise ValueError("speed must be between 0.6 and 1.4")
         if not -6.0 <= pitch_shift <= 6.0:
