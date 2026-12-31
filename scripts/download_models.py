@@ -3,9 +3,9 @@
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-BASE = "https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/"
+BASE_TTS = "https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/"\nBASE_G2P = "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/"
 FILES = {
-    "tiny-ava-v2.onnx": "models/v2/tiny-ava-v2.onnx",
+    "tiny-ava-v2.onnx": "onnx/tiny-ava-v2.onnx",
     "g2p_encoder.onnx": "demo/assets/g2p/g2p_encoder.onnx",
     "g2p_decoder.onnx": "demo/assets/g2p/g2p_decoder.onnx",
 }
@@ -18,7 +18,7 @@ def download(name: str, remote: str) -> None:
         print(f"Already present: {target}")
         return
     temporary = target.with_suffix(target.suffix + ".part")
-    url = BASE + remote
+    base = BASE_TTS if name == "tiny-ava-v2.onnx" else BASE_G2P\n    url = base + remote
     print(f"Downloading {name} ...")
     request = Request(url, headers={"User-Agent": "Persian-TTS-Engine/0.1"})
     with urlopen(request, timeout=60) as response, temporary.open("wb") as output:
