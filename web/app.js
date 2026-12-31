@@ -1,3 +1,10 @@
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.warn("Service worker registration failed:", error);
+    });
+  });
+}
 const worker = new Worker("./worker.js");
 const $ = (id) => document.getElementById(id);
 let ready = false, busy = false, lastAudio = null, lastSampleRate = 24000, currentId = 0, audioUrl = null;
