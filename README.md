@@ -1,12 +1,34 @@
 # Persian TTS Engine
 
-Persian text processing and pluggable offline/online text-to-speech backends.
+A Persian text-to-speech project with a lightweight browser client and a Python API foundation.
 
-## Current milestone
-This release adds Persian text normalization, a FastAPI service, and automated tests.
-Audio synthesis is NOT implemented yet. WAV/MP3 output and voice backends are future milestones.
+## Browser prototype
 
-## Run locally
+A first browser-based synthesis prototype is available in `web/`. It uses the Tiny-AVA v2 ONNX model with Persian G2P ONNX encoder/decoder assets, and exposes two Persian female voices:
+
+- `parisa` — voice index 0
+- `mana` — voice index 2
+
+The browser client runs inference with ONNX Runtime Web (WASM), produces 24 kHz audio, supports playback, and exports WAV. Model binaries are fetched from their upstream hosts at runtime rather than committed to this repository. The first load requires an internet connection and downloads roughly 46 MB of model assets; subsequent offline use depends on browser cache availability.
+
+**Important:** this is an initial integration, not yet a verified release. It still needs a real browser test on Android, successful model loading, Persian audio playback, WAV export verification, and offline reload testing.
+
+### Run the browser prototype
+
+Serve the `web/` directory over HTTPS or localhost (workers and browser storage require a secure context). For example, from the repository root:
+
+    python -m http.server 8000
+
+Then open `http://127.0.0.1:8000/web/` in a modern browser.
+
+GitHub Pages deployment is configured through `.github/workflows/deploy-web.yml`. The repository's Pages source may need to be set to **GitHub Actions** in repository Settings → Pages before the first deployment.
+
+### Model and code attribution
+
+The Tiny-AVA v2 model weights are CC BY 4.0. The interface displays the required attribution: "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)" and links to the model. The upstream inference worker is Apache-2.0; the Persian G2P model is MIT. See `docs/tiny-ava-integration.md` and `web/THIRD_PARTY_NOTICES.md`.
+
+## Python API foundation
+
 Python 3.10+:
 
     python -m venv .venv
@@ -16,22 +38,15 @@ Python 3.10+:
 
 API documentation: http://127.0.0.1:8000/docs
 
-## Endpoints
-- GET /health
-- POST /v1/prepare-text
+Current Python endpoints:
+- `GET /health`
+- `POST /v1/prepare-text`
 
-Example request:
-    {"text":"سلام   دنيا! شماره ۱۲۳","latin_digits":false}
+The Python API currently normalizes and prepares Persian text; synthesis is implemented in the browser prototype, not yet in the Python API.
 
-The response includes original, normalized, and speech_text values.
-Set latin_digits to true to convert Persian and Arabic digits to Latin digits.
-Speech text preserves the original digit script by default.
+## Project status
 
-## Roadmap
-1. Persian text normalization and API foundation.
-2. Evaluate Persian-capable offline TTS models and voice quality.
-3. Add WAV synthesis and optional MP3 encoding.
-4. Add an online provider adapter behind the same API.
-5. Add Android client and deployment instructions.
-
-Model selection will consider Persian pronunciation, licensing, hardware needs, and reproducibility.
+1. Persian text normalization and API foundation — implemented.
+2. Tiny-AVA v2 and Persian G2P integration — initial browser implementation added; testing pending.
+3. Verified WAV generation and Android browser/offline testing — pending.
+4. Optional Python-side synthesis adapter and Android packaging — future work.
