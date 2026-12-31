@@ -63,7 +63,18 @@ worker.onmessage = (event) => {
     $("save").disabled = false;
     setBusy(false);
     $("progress").value = 1;
-    status("تولید صدا انجام شد. فایل WAV آمادهٔ پخش و ذخیره است.");
+    const s = m.stats || {};
+    const audioSec = Number(s.audioSec || 0);
+    const processingSec = Number(s.totalSec || 0);
+    const factor = processingSec > 0 ? audioSec / processingSec : 0;
+    const firstSec = Number(s.ttfbSec || 0);
+    status(
+      "تولید انجام شد. زمان پردازش: " + processingSec.toFixed(1) +
+      " ثانیه؛ مدت صدا: " + audioSec.toFixed(1) +
+      " ثانیه؛ شروع نخستین صدا: " + firstSec.toFixed(1) +
+      " ثانیه؛ سرعت نسبی: " + factor.toFixed(2) +
+      " برابر زمان واقعی. فایل WAV آمادهٔ پخش و ذخیره است."
+    );
   }
   if(m.type === "error"){
     setBusy(false);
