@@ -50,3 +50,44 @@ The Python API currently normalizes and prepares Persian text; synthesis is impl
 2. Tiny-AVA v2 and Persian G2P integration — initial browser implementation added; testing pending.
 3. Verified WAV generation and Android browser/offline testing — pending.
 4. Optional Python-side synthesis adapter and Android packaging — future work.
+
+
+## Python offline synthesis backend
+
+The Python API now also has an initial ONNX Runtime synthesis adapter for the same two Persian voices:
+
+- `parisa` — Tiny-AVA voice ID `0`
+- `mana` — Tiny-AVA voice ID `2`
+
+Download the model weights separately (they are not stored in Git):
+
+```bash
+python scripts/download_models.py
+```
+
+Install and run:
+
+```bash
+python -m pip install -e ".[dev]"
+uvicorn persian_tts.api:app --host 0.0.0.0 --port 8000
+```
+
+Generate a WAV file:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/synthesize \
+  -H "Content-Type: application/json" \
+  -d '{"text":"سلام، حال شما چطور است؟","voice":"parisa"}' \
+  --output parisa.wav
+```
+
+The endpoint returns mono, 24 kHz, 16-bit PCM WAV. Set `"voice":"mana"`
+for the second voice. Model weights are CC BY 4.0 and require attribution:
+**Powered by tiny-ava (Mehdi Allahyari / OncillaAI)**, with a link to
+https://huggingface.co/mehdi-hf/tiny-ava.
+
+**Verification status:** the Python integration has been committed, but it has
+not yet been run with downloaded model weights. Successful synthesis, audio
+quality, and runtime performance remain unverified. The Python ONNX Runtime
+backend targets desktop/server Python environments; Termux/Android support is
+not claimed yet. See `docs/voice-backend.md`.
