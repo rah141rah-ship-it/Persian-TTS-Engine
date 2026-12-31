@@ -8,6 +8,7 @@ if ("serviceWorker" in navigator) {
 const worker = new Worker("./worker.js");
 const $ = (id) => document.getElementById(id);
 let ready = false, busy = false, lastAudio = null, lastSampleRate = 24000, currentId = 0, audioUrl = null;
+let streamContext = null, streamNextTime = 0, streamSources = [];
 
 function status(message){ $("status").textContent = message; }
 function setBusy(value){
@@ -54,12 +55,24 @@ worker.onmessage = (event) => {
     status("مدل‌ها آماده‌اند. در حال تولید گفتار…");
   }
   if(m.type === "chunk"){
-    status("در حال تولید بخش " + (m.index + 1) + " از " + m.total + "…");
+    status("در حال خواندن؛ بخش " + (m.index + 1) + " از " + m.total + "…");
+    if(streamContext && m.audio && m.audio.length){
+      const buffer = streamContext.createBuffer(1, m.audio.length, m.sampleRate || 24000);
+      buffer.copyToChannel(m.audio, 0);
+      const source = streamContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(streamContext.destination);
+      const startAt = Math.max(streamNextTime, streamContext.currentTime + 0.04);
+      source.start(startAt);
+      streamNextTime = startAt + buffer.duration;
+      streamSources.push(source);
+      source.onended = () => { streamSources = streamSources.filter(item => item !== source); };
+    }
   }
   if(m.type === "done"){
     lastAudio = m.audio;
     lastSampleRate = m.sampleRate || 24000;
-    play(lastAudio, lastSampleRate);
+    if(!streamContext) play(lastAudio, lastSampleRate);
     $("save").disabled = false;
     setBusy(false);
     $("progress").value = 1;
@@ -95,7 +108,17 @@ $("speak").addEventListener("click", () => {
   $("player").hidden = true;
   setBusy(true);
   $("progress").value = 0;
-  status("در حال بارگذاری مدل‌ها؛ دریافت اولیه ممکن است چند دقیقه طول بکشد…");
+  status("در حال آماده‌سازی مدل‌ها و تولید نخستین بخش…");
+  try{
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(AudioContextClass){
+      if(streamContext) streamContext.close().catch(() => {});
+      streamContext = new AudioContextClass({sampleRate:24000});
+      streamNextTime = streamContext.currentTime + 0.12;
+      streamSources = [];
+      streamContext.resume().catch(() => {});
+    }
+  }catch(error){ streamContext = null; }
   worker.postMessage({
     type:"speak", id:currentId, text, voice:$("voice").value,
     speed:Number($("speed").value), pitchShift:0, pitchRange:1.05
@@ -103,6 +126,8 @@ $("speak").addEventListener("click", () => {
 });
 $("stop").addEventListener("click", () => {
   worker.postMessage({type:"cancel", id:currentId});
+  streamSources.forEach(source => { try{ source.stop(); }catch(error){} });
+  streamSources = [];
   $("player").pause();
   setBusy(false);
   status("درخواست توقف ارسال شد.");
