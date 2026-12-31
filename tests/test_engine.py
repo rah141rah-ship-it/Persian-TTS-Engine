@@ -5,8 +5,8 @@ from persian_tts.engine import (
 )
 
 
-def test_voice_ids_match_tiny_ava_v2() -> None:
-    assert VOICE_IDS == {"parisa": 0, "mana": 2}
+def test_only_parisa_voice_is_exposed() -> None:
+    assert VOICE_IDS == {"parisa": 0}
 
 
 def test_byt5_encoding_uses_utf8_bytes_and_eos() -> None:
