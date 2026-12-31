@@ -2,19 +2,19 @@
 
 Research snapshot: 2026-12-31. Re-check model cards, files, and licenses before each release.
 
-## Candidate A: tiny-ava v2
+## Primary candidate: tiny-ava v2
 
 Model: https://huggingface.co/mehdi-hf/tiny-ava
 Source project: https://github.com/mallahyari/tiny-ava
 
-- Persian + English ONNX model, approximately 34.4 MB.
-- Reported CPU performance is above real time.
-- Two Persian voices are documented: Parisa and Mana; both are female.
-- CC BY 4.0 weights require attribution.
-- The ONNX interface expects phoneme/token IDs and stress values, so a compatible Persian G2P frontend is required.
-- Good candidate for a lightweight offline/mobile voice, but it does not satisfy the male Persian voice requirement by itself.
+- Persian + English ONNX model, 34.4 MB.
+- Model card reports CPU performance above real time.
+- Persian female voices: Parisa (voice ID 0) and Mana (voice ID 2); Maya (ID 3) is English.
+- CC BY 4.0 model weights require attribution.
+- ONNX inputs include phoneme/token IDs, stress, voice, speed, pitch shift and pitch range.
+- A Persian G2P frontend is required. The model card links a small Persian G2P model; its compatibility and quality must be tested with the exact ONNX release.
 
-## Candidate B: alifthi Persian TTS
+## Secondary candidate: alifthi Persian TTS
 
 Model: https://huggingface.co/alifthi/persian-TTS
 
@@ -22,22 +22,18 @@ Model: https://huggingface.co/alifthi/persian-TTS
 - 22.05 kHz output and seven speaker IDs are documented.
 - Requires espeak-ng Persian phonemization and the matching frontend.
 - CC BY 4.0; attribution is required.
-- The model card does not clearly document the gender and quality of each speaker ID. Do not label a speaker male/female until samples are listened to and verified.
-
-## Candidate C: ParsVoice XTTS-v2 fine-tune
-
-Model: https://huggingface.co/MohammadJRanjbar/ParsVoice-XTTS
-
-- Persian fine-tune of XTTS-v2 and described as multi-speaker.
-- Voice cloning is described in the model card.
-- Likely more demanding to host than the small ONNX candidates.
-- Verify model license, inference dependencies, hardware requirements, and sample quality before production use.
+- Keep as a comparison candidate only; do not assume its speakers are better without listening tests.
 
 ## Engineering decision
 
-Do not hard-code a single model into the API. Keep a backend interface so the same API can route to:
-1. A lightweight offline Persian model.
-2. A separate male-voice backend once a suitable speaker is verified.
-3. An online provider when configured.
+The product requirement is now **one or more natural Persian female voices**. A male voice is not required for the first release.
 
-The first practical offline experiment should compare real WAV samples from tiny-ava Parisa/Mana and the seven alifthi speaker IDs using the same Persian test sentences. Measure pronunciation, naturalness, latency, memory use, and licensing. No model is declared production-ready based on its model card alone.
+Implement tiny-ava v2 first, exposing two selectable Persian voices:
+- `parisa` -> model voice ID 0
+- `mana` -> model voice ID 2
+
+Keep the model behind a backend interface so it can be replaced without changing the public API. Before calling the backend production-ready, test Persian names, dates, numbers, punctuation, ezafe, the letter ژ, long paragraphs, and mixed Persian/English text. Record real latency and listen to generated WAV files on target Android hardware.
+
+Required attribution for model weights: "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)" with a link to https://huggingface.co/mehdi-hf/tiny-ava.
+
+The API must not claim synthesis is available until the ONNX model and compatible G2P frontend are downloaded, integrated, and tested end to end.
