@@ -36,7 +36,7 @@ The audio output is float waveform data at 24,000 Hz. The upstream browser worke
 
 ## Reference implementation and model assets
 
-Reference code: https://github.com/mallahhyari/tiny-ava (canonical repository: https://github.com/mallahhyari/tiny-ava)
+Reference code: https://github.com/mallahyari/tiny-ava (canonical repository: https://github.com/mallahhyari/tiny-ava)
 
 Canonical source paths:
 - `demo/worker.js` — full G2P + TTS inference pipeline and ONNX Runtime Web integration
