@@ -89,7 +89,7 @@ async function fetchBytes(url, label, baseP, spanP) {
   const total = Number(resp.headers.get("content-length")) || 0;
   if (!resp.body || !total) {
     const buf = new Uint8Array(await resp.arrayBuffer());
-    if (store) store.put(url, new Response(buf)).catch(() => {});
+    if (store) { try { await store.put(url, new Response(buf)); } catch (_) {} }
     sendStatus(label, baseP + spanP);
     return buf;
   }
@@ -106,7 +106,7 @@ async function fetchBytes(url, label, baseP, spanP) {
   const out = new Uint8Array(got);
   let off = 0;
   for (const c of chunks) { out.set(c, off); off += c.length; }
-  if (store) store.put(url, new Response(out)).catch(() => {});
+  if (store) { try { await store.put(url, new Response(out)); } catch (_) {} }
   return out;
 }
 
@@ -387,6 +387,7 @@ self.onmessage = async (ev) => {
     if (msg.type === "speak") {
       const { id, text, voice = "parisa", speed = 1.0, pitchShift = 0.0, pitchRange = 1.05 } = msg;
       await loadAll();
+      if (cancelledId === id) return;
       const voiceId = BigInt(Math.max(0, VOICES.indexOf(voice)));
       const sents = splitSentences(text);
       if (!sents.length) { postMessage({ type: "error", id, message: "Please enter text." }); return; }
@@ -401,6 +402,7 @@ self.onmessage = async (ev) => {
         const t0 = performance.now();
         const ph = await phonemizeSentence(sents[i]);
         g2pMs += performance.now() - t0;
+        if (cancelledId === id) return;
         if (!ph) continue;
 
         const t1 = performance.now();
@@ -414,6 +416,7 @@ self.onmessage = async (ev) => {
           pitch_range: new ort.Tensor("float32", Float32Array.from([pitchRange]), [1]),
         });
         ttsMs += performance.now() - t1;
+        if (cancelledId === id) return;
         const cleanWave = limitPeak(out.audio.data);
         waves.push(cleanWave);
         allPhones.push(ph.syms.join(" "));
