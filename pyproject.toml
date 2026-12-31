@@ -4,14 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "persian-tts-engine"
-version = "0.1.0"
-description = "Persian text processing and pluggable text-to-speech API"
+version = "0.2.0"
+description = "Offline Persian text-to-speech API using Tiny-AVA v2"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "fastapi>=0.110,<1",
   "uvicorn[standard]>=0.27,<1",
-  "pydantic>=2.6,<3"
+  "pydantic>=2.6,<3",
+  "numpy>=1.26,<3",
+  "onnxruntime>=1.17,<2"
 ]
 
 [project.optional-dependencies]
