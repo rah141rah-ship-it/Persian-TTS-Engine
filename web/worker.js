@@ -121,23 +121,30 @@ async function loadAll() {
     ort.env.wasm.wasmPaths = ORT_CDN;
     ort.env.wasm.numThreads = 1;
 
-    const encBytes = await fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/g2p_encoder.onnx", "Loading Persian G2P encoder (3.5 MB)", 0.0, 0.12);
-    const decBytes = await fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/g2p_decoder.onnx", "Loading Persian G2P decoder (5.3 MB)", 0.12, 0.16);
-    const lexBytes = await fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/lexicon_en.tsv", "Loading English lexicon (3.3 MB)", 0.28, 0.10);
-    const ttsBytes = await fetchBytes("https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/onnx/tiny-ava-v2.onnx", "Loading tiny-ava v2 4-voice model (34.4 MB)", 0.38, 0.54);
+    const loadStarted = performance.now();
+    sendStatus("Downloading model files in parallel...", 0.02);
+    const [encBytes, decBytes, lexBytes, ttsBytes] = await Promise.all([
+      fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/g2p_encoder.onnx", "Persian G2P encoder (3.5 MB)", 0.0, 0.12),
+      fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/g2p_decoder.onnx", "Persian G2P decoder (5.3 MB)", 0.12, 0.16),
+      fetchBytes("https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/lexicon_en.tsv", "English lexicon (3.3 MB)", 0.28, 0.10),
+      fetchBytes("https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/onnx/tiny-ava-v2.onnx", "tiny-ava v2 model (34.4 MB)", 0.38, 0.54),
+    ]);
 
-    sendStatus("Initializing ONNX Runtime Web...", 0.94);
+    sendStatus("Initializing ONNX Runtime sessions in parallel...", 0.94);
     enLex = new Map();
     for (const line of utf8Dec.decode(lexBytes).split("\n")) {
       const t = line.indexOf("\t");
       if (t > 0) enLex.set(line.slice(0, t), line.slice(t + 1).trim());
     }
-    g2pEncSess = await ort.InferenceSession.create(encBytes, { executionProviders: ["wasm"] });
-    g2pDecSess = await ort.InferenceSession.create(decBytes, { executionProviders: ["wasm"] });
-    ttsSess = await ort.InferenceSession.create(ttsBytes, { executionProviders: ["wasm"] });
+    [g2pEncSess, g2pDecSess, ttsSess] = await Promise.all([
+      ort.InferenceSession.create(encBytes, { executionProviders: ["wasm"] }),
+      ort.InferenceSession.create(decBytes, { executionProviders: ["wasm"] }),
+      ort.InferenceSession.create(ttsBytes, { executionProviders: ["wasm"] }),
+    ]);
 
-    sendStatus("Ready — all 4 voices loaded locally.", 1.0);
-    postMessage({ type: "ready" });
+    const loadSec = (performance.now() - loadStarted) / 1000;
+    sendStatus("Models ready. Loading time: " + loadSec.toFixed(1) + " seconds.", 1.0);
+    postMessage({ type: "ready", loadSec });
   })();
   try {
     await loadPromise;
