@@ -4,10 +4,9 @@ A Persian text-to-speech project with a lightweight browser client and a Python 
 
 ## Browser prototype
 
-A first browser-based synthesis prototype is available in `web/`. It uses the Tiny-AVA v2 ONNX model with Persian G2P ONNX encoder/decoder assets, and exposes two Persian female voices:
+A first browser-based synthesis prototype is available in `web/`. It uses the Tiny-AVA v2 ONNX model with Persian G2P ONNX encoder/decoder assets, and exposes one Persian female voice:
 
 - `parisa` — voice index 0
-- `mana` — voice index 2
 
 The browser client runs inference with ONNX Runtime Web (WASM), produces 24 kHz audio, supports playback, and exports WAV. Model binaries are fetched from their upstream hosts at runtime rather than committed to this repository. The first load requires an internet connection and downloads roughly 46 MB of model assets; subsequent offline use depends on browser cache availability.
 
@@ -54,10 +53,9 @@ The Python API provides Persian text preparation and an initial ONNX synthesis e
 
 ## Python offline synthesis backend
 
-The Python API now also has an initial ONNX Runtime synthesis adapter for the same two Persian voices:
+The Python API now also has an initial ONNX Runtime synthesis adapter for the single Persian voice:
 
 - `parisa` — Tiny-AVA voice ID `0`
-- `mana` — Tiny-AVA voice ID `2`
 
 Download the model weights separately (they are not stored in Git):
 
@@ -81,8 +79,7 @@ curl -X POST http://127.0.0.1:8000/v1/synthesize \
   --output parisa.wav
 ```
 
-The endpoint returns mono, 24 kHz, 16-bit PCM WAV. Set `"voice":"mana"`
-for the second voice. Model weights are CC BY 4.0 and require attribution:
+The endpoint returns mono, 24 kHz, 16-bit PCM WAV. Model weights are CC BY 4.0 and require attribution:
 **Powered by tiny-ava (Mehdi Allahyari / OncillaAI)**, with a link to
 https://huggingface.co/mehdi-hf/tiny-ava.
 
