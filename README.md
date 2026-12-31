@@ -42,14 +42,14 @@ Current Python endpoints:
 - `GET /health`
 - `POST /v1/prepare-text`
 
-The Python API currently normalizes and prepares Persian text; synthesis is implemented in the browser prototype, not yet in the Python API.
+The Python API provides Persian text preparation and an initial ONNX synthesis endpoint. The browser client remains the preferred first target for Android testing.
 
 ## Project status
 
 1. Persian text normalization and API foundation — implemented.
 2. Tiny-AVA v2 and Persian G2P integration — initial browser implementation added; testing pending.
 3. Verified WAV generation and Android browser/offline testing — pending.
-4. Optional Python-side synthesis adapter and Android packaging — future work.
+4. Python-side synthesis adapter — implemented in source; model execution and audio output verification pending.
 
 
 ## Python offline synthesis backend
