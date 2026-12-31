@@ -6,9 +6,8 @@ The first synthesis backend uses the unified **tiny-ava v2** ONNX model and
 | API voice | Model voice ID |
 |---|---:|
 | `parisa` | 0 |
-| `mana` | 2 |
 
-The English-only Maya voice is intentionally not exposed by this Persian API.
+Other model voices are intentionally not exposed by this Persian API.
 
 ## Download model weights
 
@@ -46,7 +45,7 @@ curl -X POST http://127.0.0.1:8000/v1/synthesize \
   --output parisa.wav
 ```
 
-Set `"voice":"mana"` to use Mana. The endpoint returns mono, 24 kHz,
+The endpoint returns mono, 24 kHz,
 16-bit PCM WAV. Speed, pitch_shift, and pitch_range are optional.
 
 ## Platform note
