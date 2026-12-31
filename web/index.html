@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14251f">
+<title>گویای فارسی | موتور گفتار</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#101915;color:#f2f5f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#172a22,#101915 60%);padding:24px 14px}
+main{max-width:720px;margin:30px auto;background:#1b2923;border:1px solid #34483d;border-radius:22px;padding:24px;box-shadow:0 18px 60px #0005}
+h1{margin:0 0 8px;font-size:25px}p{color:#b8c8be;line-height:1.8;margin:8px 0 18px}
+label{display:block;margin:18px 0 8px;color:#dce7df}
+textarea,select{width:100%;border:1px solid #52665a;background:#101a15;color:#fff;border-radius:12px;padding:13px;font:inherit}
+textarea{min-height:150px;resize:vertical;line-height:1.9}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:150px}
+button,a.download{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none}
+button.primary{background:#b7d8bd;color:#102016}button.secondary{background:#34483d;color:#fff}button:disabled{opacity:.45;cursor:wait}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#status{margin-top:18px;padding:12px;border-radius:10px;background:#111d17;color:#d4e2d8;min-height:48px;line-height:1.7}
+progress{width:100%;height:8px;margin-top:8px;accent-color:#b7d8bd}
+small{display:block;color:#9fb2a5;line-height:1.8;margin-top:18px}
+audio{width:100%;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>گویای فارسی</h1>
+<p>تبدیل متن فارسی به گفتار با دو صدای زنانهٔ پریسا و مانا. پردازش روی دستگاه انجام می‌شود؛ بار اول باید مدل‌ها دریافت شوند.</p>
+<label for="text">متن برای خواندن</label>
+<textarea id="text" placeholder="مثلاً: سلام. این یک آزمایش برای موتور گفتار فارسی است."></textarea>
+<div class="row">
+<div><label for="voice">انتخاب صدا</label><select id="voice"><option value="parisa">پریسا</option><option value="mana">مانا</option></select></div>
+<div><label for="speed">سرعت خواندن</label><select id="speed"><option value="0.85">آرام</option><option value="1" selected>معمولی</option><option value="1.15">کمی تندتر</option></select></div>
+</div>
+<div class="actions">
+<button class="primary" id="speak">آماده‌سازی و خواندن</button>
+<button class="secondary" id="stop" disabled>توقف</button>
+<button class="secondary" id="save" disabled>ذخیره WAV</button>
+</div>
+<div id="status" role="status">برای شروع، دکمهٔ آماده‌سازی و خواندن را بزنید.</div>
+<progress id="progress" max="1" value="0"></progress>
+<audio id="player" controls hidden></audio>
+<small>مدل‌ها در نخستین اجرا حدود ۴۶ مگابایت دریافت می‌شوند و در حافظهٔ مرورگر ذخیره خواهند شد. پس از تکمیل دریافت، اجرای بعدی می‌تواند بدون اینترنت انجام شود. برای حفظ حقوق سازندگان: Powered by tiny-ava (Mehdi Allahyari / OncillaAI) — <a href="https://huggingface.co/mehdi-hf/tiny-ava" target="_blank" rel="noopener">مدل Tiny-AVA</a>. کد مرجع با مجوز Apache-2.0 و وزن‌ها با CC BY 4.0 ارائه شده‌اند.</small>
+</main>
+<script src="./app.js"></script>
+</body>
+</html>
